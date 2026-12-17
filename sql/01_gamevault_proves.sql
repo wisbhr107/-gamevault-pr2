@@ -260,3 +260,6 @@ INSERT INTO compra (jugador_id, joc_id, plataforma_id, data, preu_pagat) VALUES
  (11, 13, 5, '2025-10-02', 24.50),
  (11, 14, 1, '2025-10-02', 29.50),
  (11, 11, 1, '2025-10-03', 19.50);
+
+
+GRANT ALL PRIVILEGES ON gamevault_proves.* TO 'dam2'@'localhost';
