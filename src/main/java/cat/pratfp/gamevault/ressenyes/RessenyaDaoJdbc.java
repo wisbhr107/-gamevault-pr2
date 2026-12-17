@@ -86,23 +86,51 @@ public class RessenyaDaoJdbc implements RessenyaDao {
 
     @Override
     public Ressenya insereix(Ressenya r) {
-        // TODO FORAT 5: INSERT amb Statement.RETURN_GENERATED_KEYS.
-        //      El comentari pot ser null. Retorna r.ambId(clau generada).
-        throw new UnsupportedOperationException("TODO FORAT 5");
+        String sql = "INSERT INTO ressenya "
+                + "(joc_id, jugador_id, nota, comentari, data) "
+                + "VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql,
+                Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, r.jocId());
+            ps.setInt(2, r.jugadorId());
+            ps.setInt(3, r.nota());
+            ps.setString(4, r.comentari());
+            ps.setObject(5, r.data());
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return r.ambId(rs.getInt(1));
+                }
+                throw new DaoException("No s'ha pogut obtenir l'id de la ressenya",
+                        new SQLException("La inserció no ha retornat cap clau generada"));
+            }
+        } catch (SQLException e) {
+            throw new DaoException("No s'ha pogut inserir la ressenya", e);
+        }
     }
 
     @Override
     public boolean canviaNota(int id, int novaNota) {
-        // TODO FORAT 6: UPDATE ressenya SET nota = ? WHERE id = ?.
-        //      Retorna true si s'ha canviat una fila.
-        throw new UnsupportedOperationException("TODO FORAT 6");
+        String sql = "UPDATE ressenya SET nota = ? WHERE id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, novaNota);
+            ps.setInt(2, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new DaoException("No s'ha pogut canviar la nota de la ressenya",
+                    e);
+        }
     }
 
     @Override
     public boolean esborra(int id) {
-        // TODO FORAT 7: DELETE FROM ressenya WHERE id = ?.
-        //      Retorna true si s'ha esborrat una fila.
-        throw new UnsupportedOperationException("TODO FORAT 7");
+        String sql = "DELETE FROM ressenya WHERE id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new DaoException("No s'ha pogut esborrar la ressenya", e);
+        }
     }
 
     @Override
