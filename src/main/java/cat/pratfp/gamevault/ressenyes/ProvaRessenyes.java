@@ -86,10 +86,13 @@ public class ProvaRessenyes {
      */
     static BigDecimal totalGastat(Connection con, int jugadorId)
             throws SQLException {
-        // TODO FORAT 9: CallableStatement amb
-        //      "{call total_gastat(?, ?, ?)}".
-        //      El 1r paràmetre és d'entrada; el 2n (INTEGER) i el 3r
-        //      (DECIMAL) són de sortida. Retorna el 3r com a BigDecimal.
-        throw new UnsupportedOperationException("TODO FORAT 9");
+        try (CallableStatement cs = con.prepareCall(
+                "{call total_gastat(?, ?, ?)}")) {
+            cs.setInt(1, jugadorId);
+            cs.registerOutParameter(2, Types.INTEGER);
+            cs.registerOutParameter(3, Types.DECIMAL);
+            cs.execute();
+            return cs.getBigDecimal(3);
+        }
     }
 }
