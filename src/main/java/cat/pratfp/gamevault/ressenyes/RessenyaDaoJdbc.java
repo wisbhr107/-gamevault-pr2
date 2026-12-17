@@ -25,25 +25,63 @@ public class RessenyaDaoJdbc implements RessenyaDao {
 
     @Override
     public List<Ressenya> perJoc(int jocId) {
-        // TODO FORAT 2: SELECT de les columnes de ressenya WHERE joc_id = ?
-        //      ORDER BY data. Fes servir el mètode privat aRessenya(rs).
-        throw new UnsupportedOperationException("TODO FORAT 2");
+        String sql = "SELECT " + COLUMNES
+                + " FROM ressenya WHERE joc_id = ? ORDER BY data";
+        List<Ressenya> ressenyes = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, jocId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ressenyes.add(aRessenya(rs));
+                }
+            }
+            return ressenyes;
+        } catch (SQLException e) {
+            throw new DaoException("No s'han pogut consultar les ressenyes del joc",
+                    e);
+        }
     }
 
     @Override
     public OptionalDouble notaMitjana(int jocId) {
-        // TODO FORAT 3: SELECT AVG(nota) ... WHERE joc_id = ?.
-        //      Si el joc no té ressenyes, AVG torna NULL: llavors retorna
-        //      OptionalDouble.empty() (pista: rs.wasNull()).
-        throw new UnsupportedOperationException("TODO FORAT 3");
+        String sql = "SELECT AVG(nota) FROM ressenya WHERE joc_id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, jocId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                double mitjana = rs.getDouble(1);
+                if (rs.wasNull()) {
+                    return OptionalDouble.empty();
+                }
+                return OptionalDouble.of(mitjana);
+            }
+        } catch (SQLException e) {
+            throw new DaoException("No s'ha pogut calcular la nota mitjana del joc",
+                    e);
+        }
     }
 
     @Override
     public List<RessenyaAmbTitol> ambTitol(int notaMinima) {
-        // TODO FORAT 4: JOIN de ressenya i joc (r.joc_id = j.id) amb
-        //      WHERE r.nota >= ? i ORDER BY r.nota DESC, j.titol.
-        //      Cada fila es converteix en un RessenyaAmbTitol.
-        throw new UnsupportedOperationException("TODO FORAT 4");
+        String sql = "SELECT j.titol, r.nota, r.comentari "
+                + "FROM ressenya r JOIN joc j ON r.joc_id = j.id "
+                + "WHERE r.nota >= ? ORDER BY r.nota DESC, j.titol";
+        List<RessenyaAmbTitol> resultats = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, notaMinima);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    resultats.add(new RessenyaAmbTitol(
+                            rs.getString("titol"),
+                            rs.getInt("nota"),
+                            rs.getString("comentari")));
+                }
+            }
+            return resultats;
+        } catch (SQLException e) {
+            throw new DaoException("No s'han pogut consultar les ressenyes amb títol",
+                    e);
+        }
     }
 
     @Override
