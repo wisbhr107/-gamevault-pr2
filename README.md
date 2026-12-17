@@ -1,6 +1,6 @@
 # GameVault · PR2 · El DAO de ressenyes
 
-Nom i cognoms: ______________________
+Nom i cognoms: Wassim Bouhjar
 
 ## Com s'executa
 
