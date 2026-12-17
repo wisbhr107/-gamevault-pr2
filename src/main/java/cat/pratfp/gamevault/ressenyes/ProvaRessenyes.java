@@ -66,12 +66,18 @@ public class ProvaRessenyes {
      */
     static void desaDues(Connection con, RessenyaDao dao, Ressenya r1,
                          Ressenya r2) throws SQLException {
-        // TODO FORAT 8: desactiva l'autoCommit, desa r1 i r2 amb el dao,
-        //      fes commit i escriu "Les dues desades (commit)".
-        //      Si el dao llança DaoException: rollback i escriu
-        //      "Cap desada (rollback): " + el missatge de l'error.
-        //      Al finally, torna a posar l'autoCommit a true.
-        throw new UnsupportedOperationException("TODO FORAT 8");
+        con.setAutoCommit(false);
+        try {
+            dao.insereix(r1);
+            dao.insereix(r2);
+            con.commit();
+            System.out.println("Les dues desades (commit)");
+        } catch (DaoException e) {
+            con.rollback();
+            System.out.println("Cap desada (rollback): " + e.getMessage());
+        } finally {
+            con.setAutoCommit(true);
+        }
     }
 
     /**
